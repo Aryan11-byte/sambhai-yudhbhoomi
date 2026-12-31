@@ -22,7 +22,23 @@ body {
     text-align: center;
 }
 
-/* WELCOME PHOTO */
+/* BACKGROUND MUSIC BUTTON */
+
+#musicButton {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 1000;
+    padding: 10px 15px;
+    margin: 0;
+    font-size: 14px;
+    background: linear-gradient(90deg, #ffb700, #ff5500);
+    color: black;
+    border: 2px solid gold;
+    border-radius: 25px;
+}
+
+/* WELCOME PHOTO SECTION */
 
 #welcomeScreen {
     height: 100vh;
@@ -83,22 +99,6 @@ body {
 @keyframes bounce {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(10px); }
-}
-
-/* MUSIC BUTTON */
-
-#musicButton {
-    position: fixed;
-    top: 15px;
-    right: 15px;
-    z-index: 1000;
-    margin: 0;
-    padding: 12px 17px;
-    font-size: 15px;
-    background: linear-gradient(90deg, #ff2600, #a00000);
-    border: 2px solid gold;
-    border-radius: 30px;
-    box-shadow: 0 0 15px orange;
 }
 
 /* GAME WEBSITE */
@@ -216,7 +216,7 @@ button:disabled {
     cursor: not-allowed;
 }
 
-/* SPECIAL VIDHI FIGHT */
+/* SPECIAL VIDHI FIGHT BUTTON */
 
 #vidhiFightButton {
     display: block;
@@ -285,7 +285,7 @@ footer {
 <!-- BACKGROUND RAP MUSIC -->
 
 <audio id="backgroundMusic" loop preload="auto">
-    <source src="sambhai-rap.mp3" type="audio/mpeg">
+    <source src="sambhai-rap.mp4a" type="audio/mp4">
 </audio>
 
 <button id="musicButton" onclick="toggleMusic()">
@@ -380,68 +380,49 @@ footer {
 
 <script>
 
-/* BACKGROUND MUSIC SYSTEM */
+/* BACKGROUND MUSIC CONTROL */
 
 const backgroundMusic = document.getElementById("backgroundMusic");
 const musicButton = document.getElementById("musicButton");
 
-let musicStarted = false;
+let musicEnabled = true;
 
 function startBackgroundMusic() {
 
-    if (musicStarted) return;
-
-    backgroundMusic.volume = 0.5;
+    if (!musicEnabled) return;
 
     backgroundMusic.play().then(() => {
-
-        musicStarted = true;
         musicButton.textContent = "🔊 MUSIC ON";
-
     }).catch(() => {
-
         musicButton.textContent = "▶️ PLAY MUSIC";
-
     });
+
 }
 
 function toggleMusic() {
 
     if (backgroundMusic.paused) {
 
-        backgroundMusic.play().then(() => {
-            musicStarted = true;
-            musicButton.textContent = "🔊 MUSIC ON";
-        }).catch(() => {
-            musicButton.textContent = "▶️ PLAY MUSIC";
-        });
+        musicEnabled = true;
+        startBackgroundMusic();
 
     } else {
 
+        musicEnabled = false;
         backgroundMusic.pause();
         musicButton.textContent = "🔇 MUSIC OFF";
 
     }
+
 }
 
-/* Try automatic playback when page loads */
+/* TRY AUTOMATIC PLAYBACK */
 
 window.addEventListener("load", () => {
     startBackgroundMusic();
 });
 
-/* Also try when user interacts with the page */
-
-document.addEventListener("click", function startOnFirstTap() {
-
-    if (backgroundMusic.paused && !musicStarted) {
-        startBackgroundMusic();
-    }
-
-}, { once: true });
-
-
-/* CHARACTER DATA */
+/* FIGHTER DATA */
 
 const fighters = [
     {
@@ -572,11 +553,9 @@ function startVidhiFight() {
 
 function playBattle(title, playlist) {
 
-    /* STOP HOME PAGE MUSIC */
+    /* STOP HOME MUSIC */
 
     backgroundMusic.pause();
-
-    musicButton.textContent = "🔇 MUSIC OFF";
 
     videoPlaylist = playlist;
     currentVideoIndex = 0;
@@ -678,15 +657,9 @@ function goHome() {
     document.getElementById("message").textContent =
         "Choose your two warriors!";
 
-    /* RESUME HOME PAGE MUSIC */
+    /* RESUME HOME MUSIC */
 
-    if (musicButton.textContent !== "🔇 MUSIC OFF") {
-        backgroundMusic.play().then(() => {
-            musicButton.textContent = "🔊 MUSIC ON";
-        }).catch(() => {
-            musicButton.textContent = "▶️ PLAY MUSIC";
-        });
-    }
+    startBackgroundMusic();
 }
 
 </script>
