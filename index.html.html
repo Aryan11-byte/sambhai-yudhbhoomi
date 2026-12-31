@@ -339,7 +339,7 @@ function startFight() {
     if (!selected1 || !selected2) return;
 
     // Video order follows Player 1 versus Player 2.
-    currentVideo = `videos/${selected1}-vs-${selected2}.MP4`;
+    currentVideo = `${selected1}-vs-${selected2}.MP4`;
 
     const fighter1 = fighters.find(f => f.id === selected1);
     const fighter2 = fighters.find(f => f.id === selected2);
