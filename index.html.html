@@ -22,22 +22,6 @@ body {
     text-align: center;
 }
 
-/* BACKGROUND MUSIC BUTTON */
-
-#musicButton {
-    position: fixed;
-    top: 12px;
-    right: 12px;
-    z-index: 1000;
-    padding: 10px 15px;
-    margin: 0;
-    font-size: 14px;
-    background: linear-gradient(90deg, #ffb700, #ff5500);
-    color: black;
-    border: 2px solid gold;
-    border-radius: 25px;
-}
-
 /* WELCOME PHOTO SECTION */
 
 #welcomeScreen {
@@ -282,17 +266,7 @@ footer {
 
 <body>
 
-<!-- BACKGROUND RAP MUSIC -->
-
-<audio id="backgroundMusic" loop preload="auto">
-    <source src="sambhai-rap.mp4a" type="audio/mp4">
-</audio>
-
-<button id="musicButton" onclick="toggleMusic()">
-    🔊 MUSIC ON
-</button>
-
-<!-- WELCOME PHOTO -->
+<!-- WELCOME PHOTO: UPLOAD welcome.jpg BESIDE index.html -->
 
 <section id="welcomeScreen">
 
@@ -379,50 +353,6 @@ footer {
 </div>
 
 <script>
-
-/* BACKGROUND MUSIC CONTROL */
-
-const backgroundMusic = document.getElementById("backgroundMusic");
-const musicButton = document.getElementById("musicButton");
-
-let musicEnabled = true;
-
-function startBackgroundMusic() {
-
-    if (!musicEnabled) return;
-
-    backgroundMusic.play().then(() => {
-        musicButton.textContent = "🔊 MUSIC ON";
-    }).catch(() => {
-        musicButton.textContent = "▶️ PLAY MUSIC";
-    });
-
-}
-
-function toggleMusic() {
-
-    if (backgroundMusic.paused) {
-
-        musicEnabled = true;
-        startBackgroundMusic();
-
-    } else {
-
-        musicEnabled = false;
-        backgroundMusic.pause();
-        musicButton.textContent = "🔇 MUSIC OFF";
-
-    }
-
-}
-
-/* TRY AUTOMATIC PLAYBACK */
-
-window.addEventListener("load", () => {
-    startBackgroundMusic();
-});
-
-/* FIGHTER DATA */
 
 const fighters = [
     {
@@ -553,10 +483,6 @@ function startVidhiFight() {
 
 function playBattle(title, playlist) {
 
-    /* STOP HOME MUSIC */
-
-    backgroundMusic.pause();
-
     videoPlaylist = playlist;
     currentVideoIndex = 0;
 
@@ -656,10 +582,6 @@ function goHome() {
 
     document.getElementById("message").textContent =
         "Choose your two warriors!";
-
-    /* RESUME HOME MUSIC */
-
-    startBackgroundMusic();
 }
 
 </script>
