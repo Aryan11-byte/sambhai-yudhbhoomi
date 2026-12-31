@@ -127,6 +127,24 @@ button:disabled {
     cursor: not-allowed;
 }
 
+/* SPECIAL VIDHI FIGHT BUTTON */
+
+#vidhiFightButton {
+    display: block;
+    margin: 25px auto;
+    padding: 17px 25px;
+    background: linear-gradient(135deg, #ffffff, #d4af37);
+    color: #240900;
+    border: 2px solid gold;
+    box-shadow: 0 0 20px gold;
+    font-size: 17px;
+}
+
+#vidhiFightButton:hover {
+    background: gold;
+    transform: scale(1.05);
+}
+
 #battleScreen {
     display: none;
     padding: 25px 10px;
@@ -192,6 +210,16 @@ footer {
 
 <p id="message">Choose your two warriors!</p>
 
+<hr style="border-color: #663000; margin: 30px;">
+
+<h2>✨ SPECIAL BATTLE ✨</h2>
+
+<p>A special exclusive battle featuring Bholi Vidhi and Parth!</p>
+
+<button id="vidhiFightButton" onclick="startVidhiFight()">
+    ✨ VIDHI VS PARTH – SPECIAL FIGHT ✨
+</button>
+
 </main>
 
 <section id="battleScreen">
@@ -235,26 +263,21 @@ const fighters = [
         emoji: "☕",
         description: "The Chai Warrior"
     },
-
     {
         id: "parth",
         name: "DOLLYPAGLU PARTH",
         dialogue: "ASSALAM WALAIKUM",
         emoji: "🍔",
         description: "The Fast Food Fighter"
-    },
-    {
-        id: "COMING SOON",
-        name: "NEW CHARACTERS SOON",
-    
-        emoji: "✝️",
-       
     }
 ];
 
 let selected1 = null;
 let selected2 = null;
+
 let currentVideo = "";
+let videoPlaylist = [];
+let currentVideoIndex = 0;
 
 const characterContainer = document.getElementById("characters");
 
@@ -321,25 +344,58 @@ function updateSelection() {
         !(selected1 && selected2);
 }
 
+/* NORMAL FIGHTS */
+
 function startFight() {
 
     if (!selected1 || !selected2) return;
 
-    // Video order follows Player 1 versus Player 2.
-    currentVideo = `${selected1}-vs-${selected2}.MP4`;
+    const firstVideo = `${selected1}-vs-${selected2}.MP4`;
 
-    const fighter1 = fighters.find(f => f.id === selected1);
-    const fighter2 = fighters.find(f => f.id === selected2);
+    playBattle(
+        fighters.find(f => f.id === selected1).name +
+        " VS " +
+        fighters.find(f => f.id === selected2).name,
+        [firstVideo]
+    );
+}
+
+/* SPECIAL VIDHI VS PARTH FIGHT */
+
+function startVidhiFight() {
+
+    playBattle(
+        "BHOLI VIDHI VS DOLLYPAGLU PARTH",
+        [
+            "vidhi-vs-parth.MP4",
+            "vidhi-vs-parth-final.MP4"
+        ]
+    );
+}
+
+/* COMMON VIDEO PLAYER */
+
+function playBattle(title, playlist) {
+
+    videoPlaylist = playlist;
+    currentVideoIndex = 0;
 
     document.getElementById("homeScreen").style.display = "none";
     document.getElementById("battleScreen").style.display = "block";
 
-    document.getElementById("battleTitle").textContent =
-        fighter1.name + " VS " + fighter2.name;
+    document.getElementById("battleTitle").textContent = title;
+
+    playCurrentVideo();
+}
+
+function playCurrentVideo() {
 
     const video = document.getElementById("fightVideo");
 
     video.pause();
+
+    currentVideo = videoPlaylist[currentVideoIndex];
+
     video.src = currentVideo;
     video.load();
 
@@ -347,36 +403,66 @@ function startFight() {
         "Loading cinematic battle...";
 
     video.oncanplay = () => {
+
         document.getElementById("videoMessage").textContent =
             "THE BATTLE IS LIVE!";
+
         video.play().catch(() => {
             document.getElementById("videoMessage").textContent =
                 "Press Play to start the battle.";
         });
+
+    };
+
+    video.onended = () => {
+
+        currentVideoIndex++;
+
+        if (currentVideoIndex < videoPlaylist.length) {
+
+            playCurrentVideo();
+
+        } else {
+
+            document.getElementById("videoMessage").textContent =
+                "🏆 BATTLE COMPLETE! 🏆";
+
+        }
+
     };
 
     video.onerror = () => {
-        document.getElementById("videoMessage").textContent =
-            "VIDEO NOT FOUND! Please check your video filename: " + currentVideo;
-    };
 
+        document.getElementById("videoMessage").textContent =
+            "VIDEO NOT FOUND! Check filename: " + currentVideo;
+
+    };
 }
+
+/* REPLAY */
 
 function replayFight() {
 
-    const video = document.getElementById("fightVideo");
-
-    video.currentTime = 0;
-    video.play();
+    currentVideoIndex = 0;
+    playCurrentVideo();
 }
+
+/* BACK TO HOME */
 
 function goHome() {
 
     const video = document.getElementById("fightVideo");
 
     video.pause();
+    video.onended = null;
+    video.onerror = null;
+    video.oncanplay = null;
+
     video.removeAttribute("src");
     video.load();
+
+    videoPlaylist = [];
+    currentVideoIndex = 0;
 
     document.getElementById("battleScreen").style.display = "none";
     document.getElementById("homeScreen").style.display = "block";
